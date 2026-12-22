@@ -25,4 +25,5 @@ module Kemal::Protection
 end
 
 require "./kemal-protection/header_handler"
+require "./kemal-protection/request_check"
 require "./kemal-protection/*"

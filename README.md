@@ -5,9 +5,13 @@
 Protection for [Kemal](https://kemalcr.com) apps, in the spirit of Rack::Protection: one
 handler for each protection, added with `use`.
 
-This version sets security headers. Each handler builds its header once, when the app
-starts, and raises `Kemal::Protection::Error` for a value that would break the header,
-such as an unknown directive, a line break or a separator.
+It has two kinds of handlers:
+
+- **Security headers.** Each handler builds its header once, when the app starts, and raises
+  `Kemal::Protection::Error` for a value that would break the header, such as an unknown
+  directive, a line break or a separator.
+- **Request checks.** Each one refuses a request that fails it: `403 Forbidden`, and a warning
+  in the log (`kemal.protection`) with the reason.
 
 ## Installation
 
@@ -53,6 +57,40 @@ Kemal.run
 | `CrossOrigin.new(opener:, resource:, embedder:)` | `Cross-Origin-Opener-Policy`, `-Resource-Policy`, `-Embedder-Policy` | `same-origin`, `same-origin`, not set |
 | `PermissionsPolicy.new(features)` | `Permissions-Policy` | `camera=(), geolocation=(), microphone=()` |
 | `StrictTransport.new(max_age:, include_subdomains:, preload:)` | `Strict-Transport-Security` | `max-age=31536000`, HTTPS requests only |
+
+### Request checks
+
+```crystal
+use Kemal::Protection::HostAuthorization.new(["example.com", ".example.com", "localhost"])
+use Kemal::Protection::IpSpoofing.new
+use Kemal::Protection::HttpOrigin.new
+```
+
+| Handler | Refuses |
+|---|---|
+| `HttpOrigin.new(permitted_origins: [] of String, same_site: false)` | a POST, PUT, PATCH or DELETE from a page of another site. `Sec-Fetch-Site` decides when the browser sends it; otherwise `Origin` must be the request's own origin. A request with neither, such as one from curl, passes. |
+| `HostAuthorization.new(hosts)` | a `Host` or `X-Forwarded-Host` that is not in the list (DNS rebinding, forged links). A name that starts with `.` also allows its subdomains; a `Regex` must match the whole host name; ports are ignored. |
+| `IpSpoofing.new` | a request whose `Client-IP` or `X-Real-IP` is not in `X-Forwarded-For` |
+
+`HttpOrigin` is a second line of defense against CSRF. Keep your form tokens.
+
+To answer a refused request in another way, give a block to `on_reject`:
+
+```crystal
+check = Kemal::Protection::HostAuthorization.new(["example.com"])
+check.on_reject do |env, reason|
+  env.response.status_code = 421
+  env.response.print "Unknown host"
+end
+use check
+```
+
+### Paths with dot segments
+
+`PathTraversal.new` removes `.` and `..` segments, also percent-encoded ones, from the request
+path before the route runs: `/files/../admin` becomes `/admin`. Add it before the other
+handlers. Kemal's static file handler already redirects such paths, so `PathTraversal` only
+matters when you turn static files off with `serve_static false`.
 
 ### A header for one route
 
