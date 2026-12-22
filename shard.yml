@@ -1,0 +1,9 @@
+name: kemal-protection
+version: 0.1.0
+
+authors:
+  - Anton Maminov <anton.linux@gmail.com>
+
+crystal: '>= 1.22.3'
+
+license: MIT
