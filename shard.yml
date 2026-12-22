@@ -1,8 +1,17 @@
 name: kemal-protection
 version: 0.1.0
 
+description: |
+  Protection for Kemal apps in the spirit of Rack::Protection: security headers
+  (Content-Security-Policy, X-Frame-Options, Referrer-Policy and more) as Kemal handlers.
+
 authors:
   - Anton Maminov <anton.linux@gmail.com>
+
+dependencies:
+  kemal:
+    github: kemalcr/kemal
+    version: ~> 1.15
 
 crystal: '>= 1.22.3'
 
