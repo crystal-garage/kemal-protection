@@ -12,7 +12,7 @@ require "kemal"
 # The header handlers set their headers before the route runs, so a route can
 # replace one for its own response.
 module Kemal::Protection
-  VERSION = "0.1.0"
+  VERSION = {{ `shards version #{__DIR__}`.chomp.stringify }}
 
   class Error < Exception
   end
