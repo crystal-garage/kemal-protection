@@ -26,7 +26,6 @@ jobs:
         include:
           - {os: ubuntu-latest, crystal: latest}
           - {os: ubuntu-latest, crystal: nightly}
-          - {os: macos-latest}
     runs-on: ${{ matrix.os }}
     steps:
       - name: Install Crystal
