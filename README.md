@@ -1,6 +1,8 @@
 # kemal-protection
 
 [![CI](https://github.com/crystal-garage/kemal-protection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/crystal-garage/kemal-protection/actions/workflows/ci.yml)
+[![GitHub release](https://img.shields.io/github/release/crystal-garage/kemal-protection.svg)](https://github.com/crystal-garage/kemal-protection/releases)
+[![License](https://img.shields.io/github/license/crystal-garage/kemal-protection.svg)](https://github.com/crystal-garage/kemal-protection/blob/main/LICENSE)
 
 Protection for [Kemal](https://kemalcr.com) apps, in the spirit of Rack::Protection: one
 handler for each protection, added with `use`.
